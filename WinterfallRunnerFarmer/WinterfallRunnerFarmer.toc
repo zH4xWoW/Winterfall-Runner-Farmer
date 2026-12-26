@@ -1,0 +1,10 @@
+## Interface: 16001, 16002
+## Title: |cff79d9dcWinterfall Runner Farmer|r
+## Notes: |cffb8cbd4Winterfall Runner farming sessions and estimated runner respawns for WoW: Forever.|r
+## Author: Zanzo
+## Version: 0.3.7
+## SavedVariablesPerCharacter: WinterfallRunnerFarmerDB
+## IconTexture: Interface\AddOns\WinterfallRunnerFarmer\WinterfallRunnerFarmer
+
+Core.lua
+WinterfallRunnerFarmer.lua
