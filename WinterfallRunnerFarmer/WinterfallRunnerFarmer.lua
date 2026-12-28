@@ -244,7 +244,7 @@ local function createMain()
     end
     local title=font(UI,"GameFontNormalLarge",12,-12)
     title:SetText("Winterfall Runner Farmer"); title:SetTextColor(0.48,0.85,0.86)
-    local version=rightFont(UI,"GameFontDisableSmall",-46,-15); version:SetText("v0.3.7")
+    local version=rightFont(UI,"GameFontDisableSmall",-46,-15); version:SetText("v0.3.11")
     local close=CreateFrame("Button",nil,UI,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",2,2); close:SetScript("OnClick",toggleWindow)
     UI.mode=font(UI,"GameFontHighlightSmall",12,-36)
@@ -416,7 +416,7 @@ local function checkbox(parent,label,y,key)
     c:SetScript("OnClick",function(self)
         db[key]=self:GetChecked() and true or false
         if key=="autoHide" then manualVisibility=nil; UpdateVisibility() end
-        if key=="minimap" then minimap:SetShown(db.minimap) end
+        if key=="minimap" and minimap then minimap:SetShown(db.minimap) end
     end)
     return c
 end
@@ -490,9 +490,10 @@ PositionMinimap=function()
 end
 local function createMinimap()
     minimap=CreateFrame("Button","WinterfallRunnerFarmerMinimapButton",Minimap)
-    minimap:SetSize(30,30); minimap:SetFrameStrata("MEDIUM"); minimap:SetFrameLevel(Minimap:GetFrameLevel()+8)
-    local icon=minimap:CreateTexture(nil,"ARTWORK"); icon:SetSize(19,19); icon:SetPoint("CENTER")
-    icon:SetTexture("Interface\\Icons\\INV_Misc_MonsterClaw_04"); icon:SetTexCoord(0.08,0.92,0.08,0.92)
+    minimap:SetSize(32,32); minimap:SetFrameStrata("HIGH"); minimap:SetFrameLevel(Minimap:GetFrameLevel()+10)
+    minimap:EnableMouse(true)
+    local icon=minimap:CreateTexture(nil,"ARTWORK"); icon:SetSize(23,23); icon:SetPoint("CENTER",0,0)
+    icon:SetTexture("Interface\\AddOns\\WinterfallRunnerFarmer\\WinterfallRunnerFarmerIcon"); icon:SetTexCoord(0,1,0,1)
     local border=minimap:CreateTexture(nil,"OVERLAY"); border:SetSize(52,52); border:SetPoint("TOPLEFT",0,0)
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
     minimap:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
@@ -511,6 +512,8 @@ local function createMinimap()
         end)
     end)
     minimap:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
+    minimap:SetScript("OnHide",function(self) self:SetScript("OnUpdate",nil) end)
+    Minimap:HookScript("OnSizeChanged",PositionMinimap)
     toolTip(minimap,"Winterfall Runner Farmer","Left-click: show/hide tracker. Right-click: settings. Drag to move.")
     PositionMinimap(); minimap:SetShown(db.minimap)
 end
@@ -570,7 +573,7 @@ local function debugStatus()
         db.session.source~="" and db.session.source or "none",age,db.lootOffset))
 end
 local function help()
-    say("/wfr - toggle tracker; /wfr settings - options; /wfr lastkill - mark final kill (timer only); /wfr death - log death; /wfr undo - remove one manual death; /wfr end - save and start new; /wfr history - saved sessions; /wfr reset - discard current; /wfr pause or resume; /wfr window 45 60 - set window; /wfr lootoffset 4 - fallback delay; /wfr status - print totals; /wfr debug - zone diagnostics.")
+    say("/wfr - toggle tracker; /wfr minimap [show|hide|reset] - minimap button; /wfr settings - options; /wfr lastkill - mark final kill (timer only); /wfr death - log death; /wfr undo - remove one manual death; /wfr end - save and start new; /wfr history - saved sessions; /wfr reset - discard current; /wfr pause or resume; /wfr window 45 60 - set window; /wfr lootoffset 4 - fallback delay; /wfr status - print totals; /wfr debug - zone diagnostics.")
     say("Target or mouse over runners; loot confirms missed deaths using recent combat end or a compensated timestamp. Use Last Kill for a missed death. Loot counts are selected Winterspring self-loot.")
 end
 SLASH_WINTERFALLRUNNERFARMER1="/wfr"
@@ -580,6 +583,15 @@ SlashCmdList.WINTERFALLRUNNERFARMER=function(msg)
     local cmd,arg=msg:match("^%s*(%S*)%s*(.-)%s*$"); cmd=cmd:lower()
     if cmd=="" or cmd=="toggle" then toggleWindow()
     elseif cmd=="settings" or cmd=="options" then settings:SetShown(not settings:IsShown()); RefreshSettings()
+    elseif cmd=="minimap" then
+        arg=arg:lower()
+        if arg=="reset" then db.angle=225; db.minimap=true; PositionMinimap()
+        elseif arg=="show" then db.minimap=true
+        elseif arg=="hide" then db.minimap=false
+        elseif arg=="" then db.minimap=not db.minimap
+        else say("Usage: /wfr minimap [show|hide|reset]"); return end
+        minimap:SetShown(db.minimap); RefreshSettings()
+        say("Minimap button: "..(db.minimap and "shown" or "hidden"))
     elseif cmd=="spawn" or cmd=="lastkill" then manualLastKill()
     elseif cmd=="death" or cmd=="kill" then manualDeath()
     elseif cmd=="undo" then W.UndoManual(db); UpdateUI()
@@ -632,7 +644,7 @@ events:SetScript("OnEvent",function(_,event,...)
         db=W.Init(WinterfallRunnerFarmerDB); WinterfallRunnerFarmerDB=db
         for _,template in ipairs({LOOT_ITEM_SELF_MULTIPLE or false,LOOT_ITEM_SELF or false}) do
             local spec=W.CompileLoot(template)
-            if spec then templates[#templates+1]=spec endee
+            if spec then templates[#templates+1]=spec end
         end
         return
     elseif event=="PLAYER_LOGIN" then

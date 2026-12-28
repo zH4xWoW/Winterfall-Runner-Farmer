@@ -1,16 +1,16 @@
-# Winterfall Runner Farmer — Forever v0.3.7
+# Winterfall Runner Farmer — Forever v0.3.10
 
 A lightweight, per-character Winterfall Runner farming tracker for WoW: Forever.
 TOC metadata: Forever 1.60.1 / 1.60.2 (16001 / 16002).
 
 ## Installation / upgrade
 
-1. Extract the `WinterfallRunnerTracker` folder into
+1. Extract the `WinterfallRunnerFarmer` folder into
    `World of Warcraft\_forever_\Interface\AddOns\`, replacing the previous version.
 2. Enable **Winterfall Runner Farmer** and reload the UI.
 3. Enter Winterspring or type `/wfr` to show the tracker.
 
-The internal addon folder and SavedVariables identifiers intentionally retain the old name to preserve existing data.
+The addon folder and per-character `WinterfallRunnerFarmerDB` SavedVariables identifier are unchanged from v0.3.8.
 
 Existing per-character farming totals, loot and UI settings survive the upgrade.
 The previous default of 90 seconds is migrated to 60 seconds, while other
@@ -166,3 +166,14 @@ UI placement, respawn timing, and automatic observation success rates.
 - Count upward after the latest estimated respawn time (DUE +0:00).
 - Retain the last observed respawn delay when a live pack is recognized; zero means on time or early. Loot-only detection does not establish a spawn timestamp. The measurement includes any delay before targeting or mouseover.
 - Preserve the last delay across End Session and reload; expand the main panel by 18 pixels.
+
+## v0.3.10
+
+- Use the new dedicated 128 × 128 icon for the minimap button and AddOns list.
+- Retain the original full-size logo texture.
+
+## v0.3.9
+
+- Minimap button uses the bundled custom TGA emblem, with higher frame strata and full texture coordinates.
+- Left-click toggles the tracker, right-click opens settings, and left-drag moves the button.
+- `/wfr minimap` toggles visibility; `/wfr minimap show`, `hide`, and `reset` restore or adjust the button. Reset restores the default position and shows the button.
